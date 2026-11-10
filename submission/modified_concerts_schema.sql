@@ -34,7 +34,10 @@ CREATE TABLE concerts (
 CREATE TABLE concert_songs (
   concert_id INTEGER(10),
   song_id INTEGER(10),
-  order_performance TINYINT(4)
+  order_performance TINYINT(4),
+  PRIMARY KEY(concert_id, song_id),
+  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id),
+  FOREIGN KEY(song_id) REFERENCES songs(song_id)
 );
 
 CREATE TABLE concert_tickets (
