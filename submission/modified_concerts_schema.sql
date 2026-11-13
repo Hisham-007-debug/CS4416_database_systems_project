@@ -8,30 +8,30 @@ CREATE TABLE artists (
 CREATE TABLE albums (
   album_id INTEGER(10) PRIMARY KEY,
   album_title VARCHAR(256),
-  release_date DATE,
+  release_date DATE
 );
 
 CREATE TABLE songs (
   song_id INTEGER(10) PRIMARY KEY,
   song_title VARCHAR(128),
   length REAL,
-  release_date DATE,
+  release_date DATE
 );
 
 CREATE TABLE concerts (
   concert_id INTEGER(10) PRIMARY KEY,
   concert_title VARCHAR(256),
   location VARCHAR(256),
-  date_of_concert DATE,
+  date_of_concert DATE
 );
 
-CREATE TABLE concert_tickets (
+CREATE TABLE tickets (
   ticket_id INTEGER(10) PRIMARY KEY,
   concert_id INTEGER(10),
   purchase_date DATE,
   ticket_price DOUBLE,
   seat_zone VARCHAR(16),
-  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id),
+  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id)
 );
 
 CREATE TABLE fans (
@@ -70,8 +70,8 @@ CREATE TABLE song_albums (
 CREATE TABLE concert_artists (
   concert_id INTEGER(10),
   artist_id INTEGER(10),
-  PRIMARY KEY(fan_id, artist_id),
-  FOREIGN KEY(fan_id) REFERENCES fans(fan_id),
+  PRIMARY KEY(concert_id, artist_id),
+  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id),
   FOREIGN KEY(artist_id) REFERENCES artists(artist_id)
 );
 
