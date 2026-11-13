@@ -25,7 +25,7 @@ CREATE TABLE concerts (
   date_of_concert DATE
 );
 
-CREATE TABLE concert_tickets (
+CREATE TABLE tickets (
   ticket_id INTEGER(10) PRIMARY KEY,
   concert_id INTEGER(10),
   purchase_date DATE,
