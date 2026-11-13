@@ -93,8 +93,9 @@ CREATE TABLE ticket_fans (
 );
 
 CREATE TABLE ticket_seats (
-  seat_number VARCHAR(16) PRIMARY KEY,
+  seat_number VARCHAR(16),
   ticket_id INTEGER(10),
+  PRIMARY KEY(seat_number, ticket_id), -- it's not *perfect* but it's better than before
   FOREIGN KEY(ticket_id) REFERENCES tickets(ticket_id)
 );
 
