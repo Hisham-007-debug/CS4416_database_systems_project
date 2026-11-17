@@ -1,108 +1,102 @@
 CREATE TABLE artists (
-  artist_id INTEGER(10) PRIMARY KEY,
-  artist_name VARCHAR(128),
+  artist_id INTEGER PRIMARY KEY,
+  artist_name VARCHAR(128) NOT NULL,
   genre VARCHAR(64),
   debut_year YEAR
 );
 
 CREATE TABLE albums (
-  album_id INTEGER(10) PRIMARY KEY,
-  album_title VARCHAR(256),
+  album_id INTEGER PRIMARY KEY,
+  album_title VARCHAR(256) NOT NULL,
   release_date DATE
 );
 
 CREATE TABLE songs (
-  song_id INTEGER(10) PRIMARY KEY,
-  song_title VARCHAR(128),
-  length REAL,
+  song_id INTEGER PRIMARY KEY,
+  song_title VARCHAR(128) NOT NULL,
+  length_seconds INTEGER CHECK (length_seconds > 0),  -- length in seconds
   release_date DATE
 );
 
 CREATE TABLE concerts (
-  concert_id INTEGER(10) PRIMARY KEY,
-  concert_title VARCHAR(256),
+  concert_id INTEGER PRIMARY KEY,
+  concert_title VARCHAR(256) NOT NULL,
   location VARCHAR(256),
   date_of_concert DATE
 );
 
 CREATE TABLE tickets (
-  ticket_id INTEGER(10) PRIMARY KEY,
-  concert_id INTEGER(10),
+  ticket_id INTEGER PRIMARY KEY,
+  concert_id INTEGER NOT NULL,
   purchase_date DATE,
-  ticket_price DOUBLE,
-  seat_zone VARCHAR(16),
-  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id)
+  ticket_price DECIMAL(10,2) NOT NULL CHECK (ticket_price >= 0),
+  FOREIGN KEY (concert_id) REFERENCES concerts(concert_id)
 );
 
 CREATE TABLE fans (
-  fan_id INTEGER(10) PRIMARY KEY,
-  fan_name VARCHAR(128),
-  fan_email VARCHAR(128),
-  age TINYINT(3)
+  fan_id INTEGER PRIMARY KEY,
+  fan_name VARCHAR(128) NOT NULL,
+  fan_email VARCHAR(128) UNIQUE,
+  age TINYINT CHECK (age BETWEEN 0 AND 120)
 );
 
--- many-to-many relationships
-
 CREATE TABLE album_artists (
-  album_id INTEGER(10),
-  artist_id INTEGER(10),
-  PRIMARY KEY(album_id, artist_id),
-  FOREIGN KEY(album_id) REFERENCES albums(album_id),
-  FOREIGN KEY(artist_id) REFERENCES artists(artist_id)
+  album_id INTEGER,
+  artist_id INTEGER,
+  PRIMARY KEY (album_id, artist_id),
+  FOREIGN KEY (album_id) REFERENCES albums(album_id),
+  FOREIGN KEY (artist_id) REFERENCES artists(artist_id)
 );
 
 CREATE TABLE song_artists (
-  song_id INTEGER(10),
-  artist_id INTEGER(10),
-  PRIMARY KEY(song_id, artist_id),
-  FOREIGN KEY(song_id) REFERENCES songs(song_id),
-  FOREIGN KEY(artist_id) REFERENCES artists(artist_id)
+  song_id INTEGER,
+  artist_id INTEGER,
+  PRIMARY KEY (song_id, artist_id),
+  FOREIGN KEY (song_id) REFERENCES songs(song_id),
+  FOREIGN KEY (artist_id) REFERENCES artists(artist_id)
 );
 
 CREATE TABLE song_albums (
-  song_id INTEGER(10),
-  album_id INTEGER(10),
-  PRIMARY KEY(song_id, album_id),
-  FOREIGN KEY(song_id) REFERENCES songs(song_id),
-  FOREIGN KEY(album_id) REFERENCES albums(album_id)
+  song_id INTEGER,
+  album_id INTEGER,
+  PRIMARY KEY (song_id, album_id),
+  FOREIGN KEY (song_id) REFERENCES songs(song_id),
+  FOREIGN KEY (album_id) REFERENCES albums(album_id)
 );
 
 CREATE TABLE concert_artists (
-  concert_id INTEGER(10),
-  artist_id INTEGER(10),
-  PRIMARY KEY(concert_id, artist_id),
-  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id),
-  FOREIGN KEY(artist_id) REFERENCES artists(artist_id)
+  concert_id INTEGER,
+  artist_id INTEGER,
+  PRIMARY KEY (concert_id, artist_id),
+  FOREIGN KEY (concert_id) REFERENCES concerts(concert_id),
+  FOREIGN KEY (artist_id) REFERENCES artists(artist_id)
 );
 
 CREATE TABLE concert_songs (
-  concert_id INTEGER(10),
-  song_id INTEGER(10),
-  order_performance TINYINT(4),
-  PRIMARY KEY(concert_id, song_id),
-  FOREIGN KEY(concert_id) REFERENCES concerts(concert_id),
-  FOREIGN KEY(song_id) REFERENCES songs(song_id)
+  concert_id INTEGER,
+  song_id INTEGER,
+  order_performance TINYINT NOT NULL,
+  PRIMARY KEY (concert_id, song_id),
+  UNIQUE (concert_id, order_performance),
+  FOREIGN KEY (concert_id) REFERENCES concerts(concert_id),
+  FOREIGN KEY (song_id) REFERENCES songs(song_id)
 );
 
 CREATE TABLE ticket_fans (
-  ticket_id INTEGER(10),
-  fan_id INTEGER(10),
-  PRIMARY KEY(fan_id, ticket_id),
-  FOREIGN KEY(fan_id) REFERENCES fans(fan_id),
-  FOREIGN KEY(ticket_id) REFERENCES tickets(ticket_id)
-);
-
-CREATE TABLE ticket_seats (
+  ticket_id INTEGER,
+  fan_id INTEGER,
+  seat_zone VARCHAR(16),
   seat_number VARCHAR(16),
-  ticket_id INTEGER(10),
-  PRIMARY KEY(seat_number, ticket_id), -- it's not *perfect* but it's better than before
-  FOREIGN KEY(ticket_id) REFERENCES tickets(ticket_id)
+  PRIMARY KEY (ticket_id, fan_id),
+  FOREIGN KEY (ticket_id) REFERENCES tickets(ticket_id),
+  FOREIGN KEY (fan_id) REFERENCES fans(fan_id),
+  UNIQUE (ticket_id, seat_zone, seat_number)
 );
 
 CREATE TABLE fan_favourites (
-  fan_id INTEGER(10),
-  favourite_artist_id INTEGER(10),
-  PRIMARY KEY(fan_id, favourite_artist_id),
-  FOREIGN KEY(fan_id) REFERENCES fans(fan_id),
-  FOREIGN KEY(favourite_artist_id) REFERENCES artists(artist_id)
+  fan_id INTEGER,
+  favourite_artist_id INTEGER,
+  PRIMARY KEY (fan_id, favourite_artist_id),
+  FOREIGN KEY (fan_id) REFERENCES fans(fan_id),
+  FOREIGN KEY (favourite_artist_id) REFERENCES artists(artist_id)
 );

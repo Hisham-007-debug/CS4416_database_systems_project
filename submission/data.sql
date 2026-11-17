@@ -14,8 +14,8 @@ INSERT INTO albums (album_id, album_title, release_date) VALUES
   (3, 'Echo Chamber', '2022-06-24'),
   (4, 'Harvest Moon', '2017-10-06');
 
--- Songs (length in seconds)
-INSERT INTO songs (song_id, song_title, length, release_date) VALUES
+-- Songs
+INSERT INTO songs (song_id, song_title, length_seconds, release_date) VALUES
   (1,  'Neon Skies',        214, '2019-03-15'),
   (2,  'City Lights',       198, '2019-03-15'),
   (3,  'Midnight Drive',    243, '2021-09-10'),
@@ -41,44 +41,33 @@ INSERT INTO fans (fan_id, fan_name, fan_email, age) VALUES
   (3, 'Niamh O''Brien', 'niamh.obrien@example.com',   19),
   (4, 'Sean Kelly',     'sean.kelly@example.com',     34),
   (5, 'Ciara Byrne',    'ciara.byrne@example.com',    25),
-  (6, 'Cora Conwell',   'cora.conwell@example.com',    36);
+  (6, 'Cora Conwell',   'cora.conwell@example.com',   36);
 
 -- Tickets
-INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price, seat_zone) VALUES
-  (1, 1, '2026-01-10', 89.50,  'VIP'),
-  (2, 1, '2026-01-10', 89.50,  'VIP'),
-  (3, 1, '2026-02-01', 45.00,  'General'),
-  (4, 2, '2026-04-15', 55.00,  'Standard'),
-  (5, 2, '2026-04-20', 120.00, 'VIP'),
-  (6, 3, '2026-09-30', 65.00,  'Standard'),
-  (7, 3, '2026-10-05', 40.00,  'General'),
-  (8, 3, '2026-10-05', 40.00,  'General');
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price) VALUES
+  (1, 1, '2026-01-10', 89.50),
+  (2, 1, '2026-01-10', 89.50),
+  (3, 1, '2026-02-01', 45.00),
+  (4, 2, '2026-04-15', 55.00),
+  (5, 2, '2026-04-20', 120.00),
+  (6, 3, '2026-09-30', 65.00),
+  (7, 3, '2026-10-05', 40.00),
+  (8, 3, '2026-10-05', 40.00);
 
--- Ticket owners (each ticket belongs to one fan)
-INSERT INTO ticket_fans (ticket_id, fan_id) VALUES
-  (1, 1),
-  (1, 6),
-  (2, 2),
-  (3, 3),
-  (4, 1),
-  (5, 4),
-  (5, 6),
-  (6, 2),
-  (7, 3),
-  (8, 3);
-
--- Seats
-INSERT INTO ticket_seats (seat_number, ticket_id) VALUES
-  ('A2',  1),
-  ('A3',  1),
-  ('A7',  2),
-  ('C1', 3),
-  ('B2',  4),
-  ('A1',  5),
-  ('A2',  5),
-  ('F10',  6),
-  ('D5',  7),
-  ('D6',  8);
+-- Ticket owners and their seats
+-- Each row = one fan on a ticket = one reserved seat.
+-- Tickets 1 and 5 are shared (multiple fans per ticket_id).
+INSERT INTO ticket_fans (ticket_id, fan_id, seat_zone, seat_number) VALUES
+  (1, 1, 'VIP',      'A2'),
+  (1, 6, 'VIP',      'A3'),
+  (2, 2, 'VIP',      'A7'),
+  (3, 3, 'General',  'C1'),
+  (4, 1, 'Standard', 'B2'),
+  (5, 4, 'VIP',      'A1'),
+  (5, 6, 'VIP',      'A2'),
+  (6, 2, 'Standard', 'F10'),
+  (7, 3, 'General',  'D5'),
+  (8, 5, 'General',  'D6');
 
 -- Album <-> Artist (album 3 is a collaboration)
 INSERT INTO album_artists (album_id, artist_id) VALUES
