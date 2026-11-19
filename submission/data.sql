@@ -59,6 +59,7 @@ INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price) VALUES
 -- Tickets 1 and 5 are shared (multiple fans per ticket_id).
 INSERT INTO ticket_fans (ticket_id, fan_id, seat_zone, seat_number) VALUES
   (1, 1, 'VIP',      'A2'),
+  (1, 4, 'VIP',      'A4'),   -- third fan on ticket 1
   (1, 6, 'VIP',      'A3'),
   (2, 2, 'VIP',      'A7'),
   (3, 3, 'General',  'C1'),

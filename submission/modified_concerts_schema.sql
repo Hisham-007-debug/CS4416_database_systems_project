@@ -14,7 +14,7 @@ CREATE TABLE albums (
 CREATE TABLE songs (
   song_id INTEGER PRIMARY KEY,
   song_title VARCHAR(128) NOT NULL,
-  length_seconds INTEGER CHECK (length_seconds > 0),  -- length in seconds
+  length_seconds INTEGER NOT NULL CHECK (length_seconds > 0),  -- length in seconds
   release_date DATE
 );
 
@@ -28,7 +28,7 @@ CREATE TABLE concerts (
 CREATE TABLE tickets (
   ticket_id INTEGER PRIMARY KEY,
   concert_id INTEGER NOT NULL,
-  purchase_date DATE,
+  purchase_date DATE NOT NULL,
   ticket_price DECIMAL(10,2) NOT NULL CHECK (ticket_price >= 0),
   FOREIGN KEY (concert_id) REFERENCES concerts(concert_id)
 );
@@ -85,8 +85,8 @@ CREATE TABLE concert_songs (
 CREATE TABLE ticket_fans (
   ticket_id INTEGER,
   fan_id INTEGER,
-  seat_zone VARCHAR(16),
-  seat_number VARCHAR(16),
+  seat_zone VARCHAR(16) NOT NULL,
+  seat_number VARCHAR(16) NOT NULL,
   PRIMARY KEY (ticket_id, fan_id),
   FOREIGN KEY (ticket_id) REFERENCES tickets(ticket_id),
   FOREIGN KEY (fan_id) REFERENCES fans(fan_id),
