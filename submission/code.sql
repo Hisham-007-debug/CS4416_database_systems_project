@@ -1,4 +1,42 @@
+-- Task 4: audit table used by the AFTER trigger
+CREATE TABLE IF NOT EXISTS ticket_price_audit (
+audit_id INTEGER AUTO_INCREMENT PRIMARY KEY,
+ticket_id INTEGER NOT NULL,
+old_price DECIMAL(10,2) NOT NULL,
+new_price DECIMAL(10,2) NOT NULL,
+changed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+changed_by VARCHAR(128) NOT NULL
+);
+
 DELIMITER //
+
+-- Task 4 (BEFORE trigger)
+CREATE TRIGGER trg_tickets_before_insert
+    BEFORE INSERT ON tickets
+    FOR EACH ROW
+BEGIN
+    DECLARE concert_date DATE;
+
+    SELECT date_of_concert INTO concert_date
+    FROM concerts
+    WHERE concert_id = NEW.concert_id;
+
+    IF concert_date IS NOT NULL AND NEW.purchase_date > concert_date THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Ticket purchase_date cannot be after the concert date';
+    END IF;
+END //
+
+-- Task 4 (AFTER trigger)
+CREATE TRIGGER trg_tickets_after_update_price
+    AFTER UPDATE ON tickets
+    FOR EACH ROW
+BEGIN
+    IF OLD.ticket_price <> NEW.ticket_price THEN
+        INSERT INTO ticket_price_audit (ticket_id, old_price, new_price, changed_by)
+        VALUES (NEW.ticket_id, OLD.ticket_price, NEW.ticket_price, CURRENT_USER());
+    END IF;
+END //
 
 -- Task 6
 CREATE PROCEDURE add_song_to_album(
@@ -19,3 +57,10 @@ BEGIN
 END //
 
 DELIMITER ;
+
+-- Task 4 test statements
+-- Should FAIL (purchase after concert 1 on 2026-03-14):
+--   INSERT INTO tickets VALUES (9, 1, '2026-04-01', 50.00);
+-- Should succeed and create an audit row:
+--   UPDATE tickets SET ticket_price = 95.00 WHERE ticket_id = 1;
+--   SELECT * FROM ticket_price_audit;
