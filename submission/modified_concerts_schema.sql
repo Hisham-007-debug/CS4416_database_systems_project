@@ -8,14 +8,14 @@ CREATE TABLE artists (
 CREATE TABLE albums (
   album_id INTEGER PRIMARY KEY,
   album_title VARCHAR(256) NOT NULL,
-  release_date DATE
+  release_date DATE NOT NULL
 );
 
 CREATE TABLE songs (
   song_id INTEGER PRIMARY KEY,
   song_title VARCHAR(128) NOT NULL,
   length_seconds INTEGER NOT NULL CHECK (length_seconds > 0),  -- length in seconds
-  release_date DATE
+  release_date DATE NOT NULL
 );
 
 CREATE TABLE concerts (
