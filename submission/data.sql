@@ -57,18 +57,18 @@ INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price) VALUES
 -- Ticket owners and their seats
 -- Each row = one fan on a ticket = one reserved seat.
 -- Tickets 1 and 5 are shared (multiple fans per ticket_id).
-INSERT INTO ticket_fans (ticket_id, fan_id, seat_zone, seat_number) VALUES
-  (1, 1, 'VIP',      'A2'),
-  (1, 4, 'VIP',      'A4'),   -- third fan on ticket 1
-  (1, 6, 'VIP',      'A3'),
-  (2, 2, 'VIP',      'A7'),
-  (3, 3, 'General',  'C1'),
-  (4, 1, 'Standard', 'B2'),
-  (5, 4, 'VIP',      'A1'),
-  (5, 6, 'VIP',      'A2'),
-  (6, 2, 'Standard', 'F10'),
-  (7, 3, 'General',  'D5'),
-  (8, 5, 'General',  'D6');
+INSERT INTO ticket_fans (ticket_id, fan_id, concert_id, seat_zone, seat_number) VALUES
+  (1, 1, 1, 'VIP',      'A2'),
+  (1, 4, 1, 'VIP',      'A4'),
+  (1, 6, 1, 'VIP',      'A3'),
+  (2, 2, 1, 'VIP',      'A7'),
+  (3, 3, 1, 'General',  'C1'),
+  (4, 1, 2, 'Standard', 'B2'),
+  (5, 4, 2, 'VIP',      'A1'),
+  (5, 6, 2, 'VIP',      'A2'),
+  (6, 2, 3, 'Standard', 'F10'),
+  (7, 3, 3, 'General',  'D5'),
+  (8, 5, 3, 'General',  'D6');
 
 -- Album <-> Artist (album 3 is a collaboration)
 INSERT INTO album_artists (album_id, artist_id) VALUES

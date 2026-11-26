@@ -30,7 +30,8 @@ CREATE TABLE tickets (
   concert_id INTEGER NOT NULL,
   purchase_date DATE NOT NULL,
   ticket_price DECIMAL(10,2) NOT NULL CHECK (ticket_price >= 0),
-  FOREIGN KEY (concert_id) REFERENCES concerts(concert_id)
+  FOREIGN KEY (concert_id) REFERENCES concerts(concert_id),
+  UNIQUE (ticket_id, concert_id)
 );
 
 CREATE TABLE fans (
@@ -85,12 +86,13 @@ CREATE TABLE concert_songs (
 CREATE TABLE ticket_fans (
   ticket_id INTEGER,
   fan_id INTEGER,
+  concert_id INTEGER NOT NULL,
   seat_zone VARCHAR(16) NOT NULL,
   seat_number VARCHAR(16) NOT NULL,
   PRIMARY KEY (ticket_id, fan_id),
-  FOREIGN KEY (ticket_id) REFERENCES tickets(ticket_id),
+  FOREIGN KEY (ticket_id, concert_id) REFERENCES tickets(ticket_id, concert_id),
   FOREIGN KEY (fan_id) REFERENCES fans(fan_id),
-  UNIQUE (ticket_id, seat_zone, seat_number)
+  UNIQUE (concert_id, seat_zone, seat_number)
 );
 
 CREATE TABLE fan_favourites (
