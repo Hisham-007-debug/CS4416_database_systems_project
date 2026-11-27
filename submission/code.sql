@@ -7,7 +7,18 @@ new_price DECIMAL(10,2) NOT NULL,
 changed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 changed_by VARCHAR(128) NOT NULL
 );
-
+CREATE VIEW concert_sales_summary AS
+SELECT c.concert_id,
+       c.concert_title,
+       c.location,
+       c.date_of_concert,
+       COUNT(t.ticket_id) AS tickets_sold,
+       COALESCE(SUM(t.ticket_price), 0) AS revenue,
+       (SELECT COUNT(*) FROM ticket_fans tf
+        WHERE tf.concert_id = c.concert_id) AS seats_reserved
+FROM concerts c
+         LEFT JOIN tickets t ON t.concert_id = c.concert_id
+GROUP BY c.concert_id, c.concert_title, c.location, c.date_of_concert;
 DELIMITER //
 
 -- Task 4 (BEFORE trigger)
