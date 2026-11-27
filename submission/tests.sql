@@ -106,3 +106,79 @@ CALL view_song_albums(727);
 \! echo -e "\e[92m> test 6\e[0m"
 CALL add_song_to_album(727, 42);
 CALL view_song_albums(727);
+
+-- task 4
+\! echo -e "\n\e[93m=== task 4 ===\e[0m";
+
+-- BEFORE trigger: trg_tickets_before_insert
+
+--  test 1: buy a ticket AFTER the concert (concert 1 is 2026-03-14)
+--  expected: error 45000 (needs -f to not crash!), then count = 0 (row not inserted)
+\! echo -e "\e[92m> test 1\e[0m"
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price)
+VALUES (9, 1, '2026-04-01', 50.00);
+SELECT COUNT(*) AS rows_inserted FROM tickets WHERE ticket_id = 9;
+
+--  test 2: buy a ticket BEFORE the concert
+--  expected: success, ticket 9 shows up
+\! echo -e "\e[92m> test 2\e[0m"
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price)
+VALUES (9, 1, '2026-03-01', 50.00);
+SELECT * FROM tickets WHERE ticket_id = 9;
+
+--  test 3: buy a ticket ON the day of the concert (boundary case)
+--  expected: success, ticket 10 shows up (rule only rejects dates strictly after)
+\! echo -e "\e[92m> test 3\e[0m"
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price)
+VALUES (10, 1, '2026-03-14', 50.00);
+SELECT * FROM tickets WHERE ticket_id = 10;
+
+--  test 4: buy a ticket for a non-existent concert
+--  expected: error 1452 (foreign key), NOT 45000 (needs -f to not crash!)
+--            trigger lets it through because the concert date is NULL
+\! echo -e "\e[92m> test 4\e[0m"
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price)
+VALUES (11, 999, '2026-01-01', 50.00);
+SELECT COUNT(*) AS rows_inserted FROM tickets WHERE ticket_id = 11;
+
+-- AFTER trigger: trg_tickets_after_update_price
+
+--  test 5: change a ticket's price
+--  expected: 1 audit row: ticket 1, old 89.50, new 95.00
+\! echo -e "\e[92m> test 5\e[0m"
+UPDATE tickets SET ticket_price = 95.00 WHERE ticket_id = 1;
+SELECT ticket_id, old_price, new_price, changed_by FROM ticket_price_audit;
+
+--  test 6: update a ticket to the SAME price
+--  expected: no new audit row (still 1 row total)
+\! echo -e "\e[92m> test 6\e[0m"
+UPDATE tickets SET ticket_price = 89.50 WHERE ticket_id = 2;
+SELECT COUNT(*) AS audit_rows FROM ticket_price_audit;
+
+--  test 7: update a different column (not the price)
+--  expected: no new audit row (still 1 row total)
+\! echo -e "\e[92m> test 7\e[0m"
+UPDATE tickets SET purchase_date = '2026-01-31' WHERE ticket_id = 3;
+SELECT COUNT(*) AS audit_rows FROM ticket_price_audit;
+
+--  test 8: update multiple rows at once (all tickets for concert 3)
+--  expected: 3 new audit rows: ticket 6 (65 -> 70), ticket 7 (40 -> 45), ticket 8 (40 -> 45)
+\! echo -e "\e[92m> test 8\e[0m"
+UPDATE tickets SET ticket_price = ticket_price + 5 WHERE concert_id = 3;
+SELECT ticket_id, old_price, new_price FROM ticket_price_audit WHERE ticket_id IN (6, 7, 8);
+
+--  test 9: update with an invalid price (violates CHECK ticket_price >= 0)
+--  expected: error 3819 (needs -f to not crash!), price unchanged (45.00),
+--            no new audit row (still 4 rows total)
+\! echo -e "\e[92m> test 9\e[0m"
+UPDATE tickets SET ticket_price = -1 WHERE ticket_id = 3;
+SELECT ticket_price FROM tickets WHERE ticket_id = 3;
+SELECT COUNT(*) AS audit_rows FROM ticket_price_audit;
+
+-- cleanup: restore original data
+\! echo -e "\e[92m> cleanup\e[0m"
+DELETE FROM tickets WHERE ticket_id IN (9, 10);
+UPDATE tickets SET ticket_price = 89.50 WHERE ticket_id = 1;
+UPDATE tickets SET ticket_price = ticket_price - 5 WHERE concert_id = 3;
+UPDATE tickets SET purchase_date = '2026-02-01' WHERE ticket_id = 3;
+DELETE FROM ticket_price_audit;
