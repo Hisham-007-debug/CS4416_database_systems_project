@@ -38,12 +38,32 @@ BEGIN
     END IF;
 END //
 
+-- Task 5
+CREATE FUNCTION count_concert_seats(in_concert_id INTEGER)
+RETURNS INTEGER
+BEGIN
+  IF (SELECT COUNT(*) FROM concerts WHERE concert_id = in_concert_id) = 0 THEN
+    RETURN(NULL);
+  END IF;
+  RETURN (SELECT COUNT(ticket_fans.seat_number)
+  FROM tickets
+  INNER JOIN ticket_fans
+  ON tickets.ticket_id=ticket_fans.ticket_id
+  WHERE ticket_fans.concert_id=in_concert_id);
+END //
+
 -- Task 6
 CREATE PROCEDURE add_song_to_album(
     IN new_song_id INTEGER,
     IN new_album_id INTEGER
 )
 BEGIN
+    IF (SELECT COUNT(*) FROM songs WHERE song_id = new_song_id) = 0
+    OR (SELECT COUNT(*) FROM albums WHERE album_id = new_album_id) = 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Song or album does not exist';
+    END IF;
+
     INSERT IGNORE INTO song_albums VALUES (new_song_id, new_album_id);
 
     UPDATE songs
