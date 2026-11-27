@@ -1,3 +1,48 @@
+-- Task 3: create new view
+-- creates or replaces a saved query name
+CREATE OR REPLACE VIEW v_concert_sales_summary AS
+SELECT
+    -- plain columns identifying each concert. c is the alias for concerts reads more clearly as -- concert details (c is the alias for concerts).
+    c.concert_id,
+    c.concert_title,
+    c.location,
+    c.date_of_concert,
+
+    -- the ticket rows in each concert's group is missing a verb. Use -- counts the tickets sold per concert.
+    COUNT(t.ticket_id) AS tickets_sold,
+
+    -- adds up all ticket prices
+    SUM(t.ticket_price) AS total_revenue,
+
+    -- averages the prices to 2 decimal places
+    ROUND(AVG(t.ticket_price), 2) AS avg_ticket_price,
+
+    -- lowest and highest price in the group
+    MIN(t.ticket_price) AS cheapest_ticket,
+    MAX(t.ticket_price) AS priciest_ticket,
+
+    -- earliest and latest purchase dates, which together give the sales window
+    MIN(t.purchase_date) AS first_sale,
+    MAX(t.purchase_date) AS last_sale
+
+-- join each concert to its tickets (concerts with no tickets drop out)
+FROM concerts c
+INNER JOIN tickets t
+    ON t.concert_id = c.concert_id
+
+-- one row per concert
+GROUP BY
+    c.concert_id,
+    c.concert_title,
+    c.location,
+    c.date_of_concert
+
+-- keep only concerts with at least 2 tickets sold
+HAVING COUNT(t.ticket_id) >= 2;
+
+-- Task 4: audit table used by the AFTER trigger
+CREATE TABLE IF NOT EXISTS ticket_price_audit (
+
 -- Task 4: audit table used by the AFTER trigger
 CREATE TABLE IF NOT EXISTS ticket_price_audit (
 audit_id INTEGER AUTO_INCREMENT PRIMARY KEY,

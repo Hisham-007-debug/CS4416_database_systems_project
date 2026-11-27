@@ -39,6 +39,32 @@ FROM songs s
          JOIN albums a ON sa.album_id = a.album_id
 WHERE s.song_id = 10;
 
+-- task 3: v_concert_sales_summary (HAVING COUNT(t.ticket_id) >= 2)
+
+--  test 1: groups that satisfy HAVING
+--  expected: concerts 1, 2, 3 (3, 2, 3 tickets). Concert 4 has no tickets, so no group.
+SELECT * FROM v_concert_sales_summary ORDER BY concert_id;
+
+--  test 2: group that FAILS HAVING (concert 4 with 1 ticket)
+--  expected: concert 4 appears with 1 ticket in the raw count...
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price)
+
+VALUES (20, 4, '2026-11-01', 35.00);
+
+SELECT concert_id, COUNT(*) AS tickets_sold FROM tickets GROUP BY concert_id;
+
+--  ...but is filtered out of the view (still concerts 1, 2, 3)
+SELECT * FROM v_concert_sales_summary ORDER BY concert_id;
+
+--  test 3: same group now PASSES HAVING (concert 4 with 2 tickets)
+--  expected: concerts 1, 2, 3, 4
+INSERT INTO tickets (ticket_id, concert_id, purchase_date, ticket_price)
+VALUES (21, 4, '2026-11-02', 35.00);
+SELECT * FROM v_concert_sales_summary ORDER BY concert_id;
+
+--  cleanup: restore original data
+DELETE FROM tickets WHERE ticket_id IN (20, 21);
+
 -- task 4
 
 -- BEFORE trigger: trg_tickets_before_insert
