@@ -41,6 +41,7 @@ END //
 -- Task 5
 CREATE FUNCTION count_concert_seats(in_concert_id INTEGER)
 RETURNS INTEGER
+READS SQL DATA
 BEGIN
   IF (SELECT COUNT(*) FROM concerts WHERE concert_id = in_concert_id) = 0 THEN
     RETURN(NULL);
