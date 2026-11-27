@@ -42,9 +42,6 @@ HAVING COUNT(t.ticket_id) >= 2;
 
 -- Task 4: audit table used by the AFTER trigger
 CREATE TABLE IF NOT EXISTS ticket_price_audit (
-
--- Task 4: audit table used by the AFTER trigger
-CREATE TABLE IF NOT EXISTS ticket_price_audit (
 audit_id INTEGER AUTO_INCREMENT PRIMARY KEY,
 ticket_id INTEGER NOT NULL,
 old_price DECIMAL(10,2) NOT NULL,
