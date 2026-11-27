@@ -134,10 +134,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- Task 4 test statements
--- Should FAIL (purchase after concert 1 on 2026-03-14):
---   INSERT INTO tickets VALUES (9, 1, '2026-04-01', 50.00);
--- Should succeed and create an audit row:
---   UPDATE tickets SET ticket_price = 95.00 WHERE ticket_id = 1;
---   SELECT * FROM ticket_price_audit;
